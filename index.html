@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماشین حساب ریسک</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ============================================================
+               GLOBAL RESET & BASE
+            ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0b0e11;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ============================================================
+               CONTAINER — MAIN GLASS CARD
+            ============================================================ */
+        .container {
+            max-width: 560px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 28px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: box-shadow 0.3s;
+        }
+
+        /* ============================================================
+               HEADER
+            ============================================================ */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-row h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f0d080, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        /* ============================================================
+               LANGUAGE TOGGLE — Premium Switch
+            ============================================================ */
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 40px;
+            padding: 4px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.25s;
+        }
+        .lang-toggle:hover {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        .lang-toggle .lang-opt {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+            background: transparent;
+        }
+        .lang-toggle .lang-opt.active {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #0b0e11;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .lang-toggle .lang-opt i {
+            margin: 0 4px;
+        }
+
+        /* ============================================================
+               FORM GROUPS
+            ============================================================ */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #b0b7c3;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+        .form-group label i {
+            color: #d4af37;
+            font-size: 0.9rem;
+            width: 18px;
+            text-align: center;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #e8edf5;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-group input::placeholder {
+            color: #5a6270;
+            font-weight: 400;
+        }
+        .form-group input:focus {
+            border-color: #d4af37;
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.08);
+        }
+
+        .error {
+            color: #f6465d;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .error.show {
+            display: flex;
+        }
+        .error i {
+            font-size: 0.8rem;
+        }
+
+        /* ============================================================
+               PRESET BUTTONS
+            ============================================================ */
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .preset-btn {
+            flex: 1 0 auto;
+            min-width: 44px;
+            padding: 8px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #b0b7c3;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-family: inherit;
+            position: relative;
+            user-select: none;
+        }
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-2px);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        .preset-btn.active {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #0b0e11;
+            border-color: #d4af37;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+            transform: scale(1.02);
+        }
+        .preset-btn.custom-preset {
+            border-color: rgba(212, 175, 55, 0.15);
+        }
+        .preset-btn.custom-preset::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 3px;
+            border-radius: 4px;
+            background: #d4af37;
+            opacity: 0.3;
+        }
+
+        .preset-add-btn {
+            flex: 0 0 40px;
+            height: 40px;
+            border: 1.5px dashed rgba(212, 175, 55, 0.25);
+            border-radius: 10px;
+            background: transparent;
+            color: #d4af37;
+            font-size: 1.2rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+        }
+        .preset-add-btn:hover {
+            background: rgba(212, 175, 55, 0.06);
+            border-color: #d4af37;
+            transform: scale(1.05);
+        }
+
+        .preset-add-form {
+            display: none;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .preset-add-form.show {
+            display: flex;
+        }
+        .preset-add-form input {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #e8edf5;
+            font-size: 0.9rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s;
+        }
+        .preset-add-form input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.08);
+        }
+        .preset-add-form button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #0b0e11;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .preset-add-form button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+        }
+
+        /* ============================================================
+               ACTION BUTTONS
+            ============================================================ */
+        .button-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 8px;
+        }
+
+        .btn-primary,
+        .btn-danger {
+            flex: 1;
+            padding: 16px 12px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #0b0e11;
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(212, 175, 55, 0.35);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f6465d, #c62828);
+            color: #fff;
+            box-shadow: 0 6px 25px rgba(246, 70, 93, 0.2);
+        }
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(246, 70, 93, 0.3);
+        }
+
+        /* ============================================================
+               RESULT CARD (Premium)
+            ============================================================ */
+        .result-wrap {
+            margin-top: 28px;
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .result-wrap.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 28px 20px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            padding: 1.5px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.01));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .result-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.06);
+        }
+        .result-card .result-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #b0b7c3;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .result-card .result-number {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: #f0f4fa;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #fff 30%, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .result-card .result-hint {
+            font-size: 0.7rem;
+            color: #5a6270;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .result-card .result-hint i {
+            font-size: 0.65rem;
+        }
+
+        /* ============================================================
+               STOP DISTANCE CARD
+            ============================================================ */
+        .stop-distance-row {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px 20px 18px;
+            display: none;
+        }
+        .stop-distance-row .sd-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #b0b7c3;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .stop-distance-row .sd-header .sd-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stop-distance-row .sd-header .sd-label i {
+            color: #d4af37;
+        }
+        .stop-distance-row .sd-header .sd-value {
+            font-weight: 700;
+            color: #d4af37;
+        }
+        .stop-distance-row .sd-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .stop-distance-row .sd-bar .sd-progress {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #d4af37, #f0d080);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        /* ============================================================
+               LIQUIDATION CARD (Warning)
+            ============================================================ */
+        .liq-row {
+            margin-top: 14px;
+            background: rgba(246, 70, 93, 0.06);
+            border: 1px solid rgba(246, 70, 93, 0.15);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: none;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s;
+        }
+        .liq-row .liq-icon {
+            font-size: 1.4rem;
+            color: #f6465d;
+            flex-shrink: 0;
+        }
+        .liq-row .liq-content {
+            flex: 1;
+        }
+        .liq-row .liq-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #b0b7c3;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+        .liq-row .liq-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #f6465d;
+            text-shadow: 0 0 20px rgba(246, 70, 93, 0.15);
+        }
+
+        /* ============================================================
+               ABOUT BUTTON
+            ============================================================ */
+        .about-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 28px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 40px;
+            color: #7a8290;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            font-family: inherit;
+        }
+        .about-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #d4af37;
+            border-color: rgba(212, 175, 55, 0.2);
+        }
+        .about-btn i {
+            font-size: 0.8rem;
+        }
+
+        /* ============================================================
+               MODAL
+            ============================================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: rgba(30, 34, 40, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+        .modal-content h2 {
+            color: #d4af37;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .modal-content p {
+            color: #b0b7c3;
+            font-size: 0.95rem;
+            margin: 8px 0;
+        }
+        .modal-content p span {
+            color: #d4af37;
+            font-weight: 700;
+        }
+        .modal-content .close-btn {
+            margin-top: 18px;
+            padding: 10px 28px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #f6465d, #c62828);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+        .modal-content .close-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 25px rgba(246, 70, 93, 0.3);
+        }
+
+        /* ============================================================
+               TOAST NOTIFICATION
+            ============================================================ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(20, 24, 30, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            border-radius: 40px;
+            padding: 12px 28px;
+            color: #e8edf5;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast i {
+            color: #4caf50;
+            font-size: 1.2rem;
+        }
+
+        /* ============================================================
+               RESPONSIVE
+            ============================================================ */
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px 18px;
+                border-radius: 20px;
+            }
+            .header-row h1 {
+                font-size: 1.4rem;
+            }
+            .result-card .result-number {
+                font-size: 2.8rem;
+            }
+            .lang-toggle .lang-opt {
+                padding: 4px 10px;
+                font-size: 0.7rem;
+            }
+            .btn-primary,
+            .btn-danger {
+                font-size: 0.95rem;
+                padding: 14px 10px;
+            }
+            .preset-btn {
+                font-size: 0.75rem;
+                padding: 6px 4px;
+                min-width: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 18px 14px;
+            }
+            .result-card .result-number {
+                font-size: 2.2rem;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .liq-row {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* ============================================================
+               UTILITY — RTL / LTR adjustments
+            ============================================================ */
+        html[dir="ltr"] .container {
+            direction: ltr;
+        }
+        html[dir="ltr"] .header-row h1 {
+            text-align: left;
+        }
+        html[dir="ltr"] .result-card .result-number {
+            direction: ltr;
+        }
+        html[dir="ltr"] .liq-row {
+            direction: ltr;
+        }
+        html[dir="ltr"] .stop-distance-row .sd-bar .sd-progress {
+            background: linear-gradient(90deg, #d4af37, #f0d080);
+        }
+        /* fix for icons in LTR */
+        html[dir="ltr"] .form-group label i {
+            margin-left: 6px;
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTAINER
+    ============================================================ -->
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header-row">
+            <h1 id="pageTitle">ماشین حساب ریسک</h1>
+            <div class="lang-toggle" id="langToggle">
+                <span class="lang-opt active" data-lang="fa"><i class="fas fa-flag"></i> FA</span>
+                <span class="lang-opt" data-lang="en"><i class="fas fa-flag"></i> EN</span>
+            </div>
+        </div>
+
+        <!-- ENTRY POINT -->
+        <div class="form-group">
+            <label for="entryPoint"><i class="fas fa-sign-in-alt"></i> <span id="labelEntry">نقطه ورود</span></label>
+            <input type="number" id="entryPoint" step="any" placeholder="" autocomplete="off">
+            <div id="entryPointError" class="error"><i class="fas fa-exclamation-circle"></i> <span>لطفاً یک عدد معتبر وارد کنید</span></div>
+        </div>
+
+        <!-- STOP POINT -->
+        <div class="form-group">
+            <label for="stopPoint"><i class="fas fa-stop-circle"></i> <span id="labelStop">نقطه توقف</span></label>
+            <input type="number" id="stopPoint" step="any" placeholder="" autocomplete="off">
+            <div id="stopPointError" class="error"><i class="fas fa-exclamation-circle"></i> <span>لطفاً یک عدد معتبر وارد کنید</span></div>
+        </div>
+
+        <!-- RISK -->
+        <div class="form-group">
+            <label for="risk"><i class="fas fa-balance-scale"></i> <span id="labelRisk">ریسک</span></label>
+            <input type="number" id="risk" step="any" placeholder="" autocomplete="off">
+            <div class="preset-group" id="riskPresets">
+                <button type="button" class="preset-add-btn" id="riskAddToggle"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="preset-add-form" id="riskAddForm">
+                <input type="number" step="any" id="riskAddInput" placeholder="" autocomplete="off">
+                <button type="button" id="riskAddConfirm"><i class="fas fa-check"></i> <span>افزودن</span></button>
+            </div>
+            <div id="riskError" class="error"><i class="fas fa-exclamation-circle"></i> <span>لطفاً یک عدد غیرصفر وارد کنید</span></div>
+        </div>
+
+        <!-- LEVERAGE -->
+        <div class="form-group">
+            <label for="leverage"><i class="fas fa-arrows-alt-h"></i> <span id="labelLeverage">اهرم</span></label>
+            <input type="number" id="leverage" step="any" placeholder="" autocomplete="off">
+            <div class="preset-group" id="leveragePresets">
+                <button type="button" class="preset-add-btn" id="leverageAddToggle"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="preset-add-form" id="leverageAddForm">
+                <input type="number" step="any" id="leverageAddInput" placeholder="" autocomplete="off">
+                <button type="button" id="leverageAddConfirm"><i class="fas fa-check"></i> <span>افزودن</span></button>
+            </div>
+            <div id="leverageError" class="error"><i class="fas fa-exclamation-circle"></i> <span>لطفاً یک عدد غیرصفر وارد کنید</span></div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="button-group">
+            <button class="btn-primary" id="calculateBtn"><i class="fas fa-calculator"></i> <span id="btnCalculate">محاسبه</span></button>
+            <button class="btn-danger" id="clearBtn"><i class="fas fa-undo-alt"></i> <span id="btnClear">پاک کردن</span></button>
+        </div>
+
+        <!-- ============================================================
+        RESULT AREA
+        ============================================================ -->
+        <div class="result-wrap" id="resultWrap">
+            <!-- Main Result Card -->
+            <div class="result-card" id="resultCard">
+                <span class="result-label" id="resultLabel">نتیجه</span>
+                <div class="result-number" id="resultValue">0.0000</div>
+                <div class="result-hint"><i class="fas fa-hand-pointer"></i> <span id="copyHint">برای کپی کلیک کنید</span></div>
+            </div>
+
+            <!-- Stop Distance Card -->
+            <div class="stop-distance-row" id="stopDistanceRow">
+                <div class="sd-header">
+                    <span class="sd-label"><i class="fas fa-arrow-down"></i> <span id="sdLabel">فاصله استاپ</span></span>
+                    <span class="sd-value" id="sdValue">0.00%</span>
+                </div>
+                <div class="sd-bar">
+                    <div class="sd-progress" id="sdProgress" style="width:0%;"></div>
+                </div>
+            </div>
+
+            <!-- Liquidation Card -->
+            <div class="liq-row" id="liqRow">
+                <div class="liq-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="liq-content">
+                    <span class="liq-label" id="liqLabel">قیمت لیکویید (لانگ — تقریبی)</span>
+                    <div class="liq-value" id="liqValue">0.0000</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <button class="about-btn" id="aboutBtn"><i class="fas fa-info-circle"></i> <span id="btnAbout">درباره</span></button>
+    </div>
+
+    <!-- ============================================================
+    MODAL
+    ============================================================ -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">درباره</h2>
+            <p id="modalDev">توسعه‌دهنده: <span>ataolla_h</span></p>
+            <p id="modalIdea">ایده‌پرداز: <span>alisabry</span></p>
+            <button class="close-btn" id="modalCloseBtn">بستن</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastText">کپی شد</span></div>
+
+    <!-- ============================================================
+    JAVASCRIPT — All logic preserved, only UI enhancements added
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // 1. TRANSLATIONS (preserved, only updated strings)
+        // ============================================================
+        const translations = {
+            fa: {
+                title: 'ماشین حساب ریسک',
+                labelEntry: 'نقطه ورود',
+                labelStop: 'نقطه توقف',
+                labelRisk: 'ریسک',
+                labelLeverage: 'اهرم',
+                placeholderDefault: 'مقدار را وارد کنید',
+                placeholderCustom: 'مقدار دلخواه را وارد کنید',
+                placeholderAdd: 'مقدار جدید',
+                btnCalculate: 'محاسبه',
+                btnClear: 'پاک کردن',
+                btnCopy: 'کپی',
+                btnCopied: 'کپی شد',
+                btnAbout: 'درباره',
+                btnAdd: 'افزودن',
+                modalTitle: 'درباره',
+                modalDev: 'توسعه‌دهنده: <span>ataolla_h</span>',
+                modalIdea: 'ایده‌پرداز: <span>alisabry</span>',
+                modalClose: 'بستن',
+                errorValid: 'لطفاً یک عدد معتبر وارد کنید',
+                errorNonZero: 'لطفاً یک عدد غیرصفر وارد کنید',
+                resultLabel: 'نتیجه',
+                liqLabelLong: 'قیمت لیکویید (لانگ — تقریبی)',
+                liqLabelShort: 'قیمت لیکویید (شورت — تقریبی)',
+                sdLabel: 'فاصله استاپ',
+                confirmDelete: 'آیا این پیشنهاد حذف شود؟',
+                copyHint: 'برای کپی کلیک کنید',
+                toastCopied: 'کپی شد',
+            },
+            en: {
+                title: 'Risk Calculator',
+                labelEntry: 'Entry Point',
+                labelStop: 'Stop Point',
+                labelRisk: 'Risk',
+                labelLeverage: 'Leverage',
+                placeholderDefault: 'Enter value',
+                placeholderCustom: 'Enter custom value',
+                placeholderAdd: 'New value',
+                btnCalculate: 'Calculate',
+                btnClear: 'Clear',
+                btnCopy: 'Copy',
+                btnCopied: 'Copied!',
+                btnAbout: 'About',
+                btnAdd: 'Add',
+                modalTitle: 'About',
+                modalDev: 'Developer: <span>ataolla_h</span>',
+                modalIdea: 'Idea: <span>alisabry</span>',
+                modalClose: 'Close',
+                errorValid: 'Please enter a valid number',
+                errorNonZero: 'Please enter a non-zero number',
+                resultLabel: 'Result',
+                liqLabelLong: 'Liquidation Price (Long — approx)',
+                liqLabelShort: 'Liquidation Price (Short — approx)',
+                sdLabel: 'Stop Loss Distance',
+                confirmDelete: 'Delete this preset?',
+                copyHint: 'Click to copy',
+                toastCopied: 'Copied!',
+            }
+        };
+
+        // ============================================================
+        // 2. STATE
+        // ============================================================
+        let currentLang = 'fa';
+        const STORAGE_KEY_LANG = 'riskCalculatorLang';
+        const STORAGE_KEY_RISK = 'riskCalculatorRiskPresets';
+        const STORAGE_KEY_LEV = 'riskCalculatorLeveragePresets';
+
+        const DEFAULT_RISK = [1.2, 2.2, 5.2];
+        const DEFAULT_LEV = [25, 30, 40, 50];
+
+        // ============================================================
+        // 3. DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const entryPoint = $('entryPoint');
+        const stopPoint = $('stopPoint');
+        const riskInput = $('risk');
+        const leverageInput = $('leverage');
+        const calculateBtn = $('calculateBtn');
+        const clearBtn = $('clearBtn');
+        const resultValue = $('resultValue');
+        const resultLabel = $('resultLabel');
+        const resultWrap = $('resultWrap');
+        const resultCard = $('resultCard');
+        const liqRow = $('liqRow');
+        const liqLabel = $('liqLabel');
+        const liqValue = $('liqValue');
+        const sdValue = $('sdValue');
+        const sdLabel = $('sdLabel');
+        const sdProgress = $('sdProgress');
+        const stopDistanceRow = $('stopDistanceRow');
+        const copyHint = $('copyHint');
+        const aboutModal = $('aboutModal');
+        const langToggle = $('langToggle');
+        const toast = $('toast');
+        const toastText = $('toastText');
+
+        const riskPresetsContainer = $('riskPresets');
+        const levPresetsContainer = $('leveragePresets');
+        const riskAddToggle = $('riskAddToggle');
+        const levAddToggle = $('leverageAddToggle');
+        const riskAddForm = $('riskAddForm');
+        const levAddForm = $('leverageAddForm');
+        const riskAddInput = $('riskAddInput');
+        const levAddInput = $('leverageAddInput');
+        const riskAddConfirm = $('riskAddConfirm');
+        const levAddConfirm = $('leverageAddConfirm');
+
+        const entryError = $('entryPointError');
+        const stopError = $('stopPointError');
+        const riskError = $('riskError');
+        const levError = $('leverageError');
+
+        // ============================================================
+        // 4. LOCALSTORAGE HELPERS (unchanged)
+        // ============================================================
+        function loadPresetsFromStorage(key) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : [];
+            } catch { return []; }
+        }
+
+        function savePresetsToStorage(key, arr) {
+            localStorage.setItem(key, JSON.stringify(arr));
+        }
+
+        function loadLanguage() {
+            try {
+                const lang = localStorage.getItem(STORAGE_KEY_LANG);
+                if (lang === 'fa' || lang === 'en') return lang;
+            } catch {}
+            return 'fa';
+        }
+
+        function saveLanguage(lang) {
+            localStorage.setItem(STORAGE_KEY_LANG, lang);
+        }
+
+        // ============================================================
+        // 5. PRESET RENDER & MANAGEMENT (unchanged logic)
+        // ============================================================
+        function getCustomPresets(type) {
+            const key = type === 'risk' ? STORAGE_KEY_RISK : STORAGE_KEY_LEV;
+            return loadPresetsFromStorage(key);
+        }
+
+        function setCustomPresets(type, arr) {
+            const key = type === 'risk' ? STORAGE_KEY_RISK : STORAGE_KEY_LEV;
+            savePresetsToStorage(key, arr);
+        }
+
+        function getDefaultPresets(type) {
+            return type === 'risk' ? DEFAULT_RISK : DEFAULT_LEV;
+        }
+
+        function getAllPresets(type) {
+            const custom = getCustomPresets(type);
+            const def = getDefaultPresets(type);
+            const all = [...def];
+            for (const v of custom) {
+                if (!all.includes(v)) all.push(v);
+            }
+            return all;
+        }
+
+        function renderPresets(type) {
+            const container = type === 'risk' ? riskPresetsContainer : levPresetsContainer;
+            const addBtn = type === 'risk' ? riskAddToggle : levAddToggle;
+            const custom = getCustomPresets(type);
+            const def = getDefaultPresets(type);
+
+            while (container.firstChild) {
+                if (container.firstChild === addBtn) break;
+                container.removeChild(container.firstChild);
+            }
+            const all = getAllPresets(type);
+            for (const val of all) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'preset-btn';
+                if (custom.includes(val) && !def.includes(val)) {
+                    btn.classList.add('custom-preset');
+                    btn.dataset.custom = 'true';
+                }
+                btn.dataset.value = String(val);
+                btn.textContent = String(val);
+                container.insertBefore(btn, addBtn);
+            }
+            bindPresetClicks(type);
+            bindLongPress(type);
+            syncActivePreset(type);
+        }
+
+        function syncActivePreset(type) {
+            const container = type === 'risk' ? riskPresetsContainer : levPresetsContainer;
+            const input = type === 'risk' ? riskInput : leverageInput;
+            const btns = container.querySelectorAll('.preset-btn');
+            const val = input.value.trim();
+            btns.forEach(b => {
+                b.classList.toggle('active', b.dataset.value === val);
+            });
+        }
+
+        function bindPresetClicks(type) {
+            const container = type === 'risk' ? riskPresetsContainer : levPresetsContainer;
+            const input = type === 'risk' ? riskInput : leverageInput;
+            container.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    input.value = btn.dataset.value;
+                    container.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    input.dispatchEvent(new Event('input'));
+                };
+            });
+        }
+
+        // ============================================================
+        // 6. LONG PRESS (preserved)
+        // ============================================================
+        let longPressTimers = {};
+
+        function bindLongPress(type) {
+            const container = type === 'risk' ? riskPresetsContainer : levPresetsContainer;
+            const btns = container.querySelectorAll('.preset-btn.custom-preset');
+
+            btns.forEach(btn => {
+                const value = parseFloat(btn.dataset.value);
+                if (isNaN(value)) return;
+
+                if (btn._longPressHandlers) {
+                    btn.removeEventListener('mousedown', btn._longPressHandlers.down);
+                    btn.removeEventListener('mouseup', btn._longPressHandlers.up);
+                    btn.removeEventListener('mouseleave', btn._longPressHandlers.leave);
+                    btn.removeEventListener('touchstart', btn._longPressHandlers.tdown);
+                    btn.removeEventListener('touchend', btn._longPressHandlers.tup);
+                    btn.removeEventListener('touchcancel', btn._longPressHandlers.tcancel);
+                }
+
+                const startLongPress = (e) => {
+                    if (!btn.classList.contains('custom-preset')) return;
+                    if (e) e.preventDefault();
+                    if (longPressTimers[btn]) {
+                        clearTimeout(longPressTimers[btn]);
+                        delete longPressTimers[btn];
+                    }
+                    longPressTimers[btn] = setTimeout(() => {
+                        const msg = currentLang === 'fa' ?
+                            translations.fa.confirmDelete :
+                            translations.en.confirmDelete;
+                        if (confirm(msg)) {
+                            removeCustomPreset(type, value);
+                        }
+                        delete longPressTimers[btn];
+                    }, 3000);
+                };
+
+                const cancelLongPress = (e) => {
+                    if (e) e.preventDefault();
+                    if (longPressTimers[btn]) {
+                        clearTimeout(longPressTimers[btn]);
+                        delete longPressTimers[btn];
+                    }
+                };
+
+                const handlers = {
+                    down: startLongPress,
+                    up: cancelLongPress,
+                    leave: cancelLongPress,
+                    tdown: (e) => { e.preventDefault();
+                        startLongPress(e); },
+                    tup: cancelLongPress,
+                    tcancel: cancelLongPress,
+                };
+                btn._longPressHandlers = handlers;
+
+                btn.addEventListener('mousedown', handlers.down);
+                btn.addEventListener('mouseup', handlers.up);
+                btn.addEventListener('mouseleave', handlers.leave);
+                btn.addEventListener('touchstart', handlers.tdown, { passive: false });
+                btn.addEventListener('touchend', handlers.tup);
+                btn.addEventListener('touchcancel', handlers.tcancel);
+            });
+        }
+
+        // ============================================================
+        // 7. ADD / REMOVE CUSTOM PRESETS (unchanged)
+        // ============================================================
+        function addCustomPreset(type, value) {
+            const num = parseFloat(value);
+            if (isNaN(num) || num === 0) return false;
+            const custom = getCustomPresets(type);
+            const def = getDefaultPresets(type);
+            if (def.includes(num) || custom.includes(num)) return false;
+            custom.push(num);
+            setCustomPresets(type, custom);
+            renderPresets(type);
+            const input = type === 'risk' ? riskInput : leverageInput;
+            input.value = String(num);
+            syncActivePreset(type);
+            return true;
+        }
+
+        function removeCustomPreset(type, value) {
+            const num = parseFloat(value);
+            if (isNaN(num)) return false;
+            const def = getDefaultPresets(type);
+            if (def.includes(num)) return false;
+            let custom = getCustomPresets(type);
+            const idx = custom.indexOf(num);
+            if (idx === -1) return false;
+            custom.splice(idx, 1);
+            setCustomPresets(type, custom);
+            renderPresets(type);
+            const input = type === 'risk' ? riskInput : leverageInput;
+            if (parseFloat(input.value) === num) {
+                input.value = '';
+                syncActivePreset(type);
+            }
+            return true;
+        }
+
+        // ============================================================
+        // 8. SETUP ADD PRESET FORMS (unchanged)
+        // ============================================================
+        function setupAddForm(toggle, form, addInput, confirmBtn, type) {
+            toggle.addEventListener('click', () => {
+                form.classList.toggle('show');
+                if (form.classList.contains('show')) {
+                    addInput.focus();
+                    const ph = currentLang === 'fa' ?
+                        translations.fa.placeholderAdd :
+                        translations.en.placeholderAdd;
+                    addInput.placeholder = ph;
+                }
+            });
+
+            function handleAdd() {
+                const val = addInput.value.trim();
+                if (val === '') return;
+                const num = parseFloat(val);
+                if (isNaN(num) || num === 0) {
+                    addInput.style.borderColor = '#f6465d';
+                    setTimeout(() => addInput.style.borderColor = '', 800);
+                    return;
+                }
+                const success = addCustomPreset(type, num);
+                if (!success) {
+                    addInput.style.borderColor = '#f6465d';
+                    setTimeout(() => addInput.style.borderColor = '', 800);
+                    return;
+                }
+                addInput.value = '';
+                form.classList.remove('show');
+                applyTranslations();
+            }
+
+            confirmBtn.addEventListener('click', handleAdd);
+            addInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAdd();
+                }
+            });
+        }
+
+        // ============================================================
+        // 9. CORE CALCULATION (unchanged logic, only UI updates)
+        // ============================================================
+        function validateInputs() {
+            let isValid = true;
+            const fields = [
+                { el: entryPoint, err: entryError, checkZero: false },
+                { el: stopPoint, err: stopError, checkZero: false },
+                { el: riskInput, err: riskError, checkZero: true },
+                { el: leverageInput, err: levError, checkZero: true },
+            ];
+
+            for (const f of fields) {
+                const val = f.el.value.trim();
+                const num = parseFloat(val);
+                const errEl = f.err;
+                const textSpan = errEl.querySelector('span');
+                if (val === '' || isNaN(num)) {
+                    textSpan.textContent = currentLang === 'fa' ?
+                        translations.fa.errorValid :
+                        translations.en.errorValid;
+                    errEl.classList.add('show');
+                    isValid = false;
+                } else if (f.checkZero && num === 0) {
+                    textSpan.textContent = currentLang === 'fa' ?
+                        translations.fa.errorNonZero :
+                        translations.en.errorNonZero;
+                    errEl.classList.add('show');
+                    isValid = false;
+                } else {
+                    errEl.classList.remove('show');
+                }
+            }
+            return isValid;
+        }
+
+        function calculateRiskManagement() {
+            if (!validateInputs()) {
+                resultWrap.classList.remove('show');
+                return;
+            }
+
+            const entry = parseFloat(entryPoint.value);
+            const stop = parseFloat(stopPoint.value);
+            const riskVal = parseFloat(riskInput.value);
+            const levVal = parseFloat(leverageInput.value);
+
+            const diff = Math.abs(entry - stop);
+            if (diff === 0) {
+                resultValue.textContent = currentLang === 'fa' ? 'مقادیر نامعتبر' : 'Invalid values';
+                resultWrap.classList.add('show');
+                liqRow.style.display = 'none';
+                stopDistanceRow.style.display = 'none';
+                return;
+            }
+
+            // main formula
+            const step1 = riskVal / diff;
+            const step2 = step1 * entry;
+            const result = step2 / levVal;
+
+            // Display result
+            const label = currentLang === 'fa' ? translations.fa.resultLabel : translations.en.resultLabel;
+            resultLabel.textContent = label;
+            resultValue.textContent = result.toFixed(4);
+
+            // Stop loss distance %
+            const sdPercent = (diff / entry) * 100;
+            const sdLabelText = currentLang === 'fa' ? translations.fa.sdLabel : translations.en.sdLabel;
+            sdLabel.textContent = sdLabelText;
+            sdValue.textContent = sdPercent.toFixed(2) + '%';
+            sdProgress.style.width = Math.min(sdPercent, 100) + '%';
+            stopDistanceRow.style.display = 'block';
+
+            // Liquidation price
+            const isLong = stop < entry;
+            let liqPrice;
+            if (isLong) {
+                liqPrice = entry * (1 - 1 / levVal);
+            } else {
+                liqPrice = entry * (1 + 1 / levVal);
+            }
+            const liqLabelText = currentLang === 'fa' ?
+                (isLong ? translations.fa.liqLabelLong : translations.fa.liqLabelShort) :
+                (isLong ? translations.en.liqLabelLong : translations.en.liqLabelShort);
+            liqLabel.textContent = liqLabelText;
+            liqValue.textContent = liqPrice.toFixed(4);
+            liqRow.style.display = 'flex';
+
+            resultWrap.classList.add('show');
+
+            // ---- AUTO COPY ----
+            autoCopyResult(result.toFixed(4));
+        }
+
+        // ============================================================
+        // 10. AUTO COPY & TOAST
+        // ============================================================
+        function autoCopyResult(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast();
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast();
+            } catch {
+                // ignore
+            }
+        }
+
+        let toastTimeout = null;
+
+        function showToast() {
+            const msg = currentLang === 'fa' ? translations.fa.toastCopied : translations.en.toastCopied;
+            toastText.textContent = msg;
+            toast.classList.add('show');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+                toastTimeout = null;
+            }, 1800);
+        }
+
+        // Click on result card copies the number
+        resultCard.addEventListener('click', () => {
+            const text = resultValue.textContent;
+            if (!text || text === 'مقادیر نامعتبر' || text === 'Invalid values') return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast();
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        });
+
+        // ============================================================
+        // 11. CLEAR (unchanged)
+        // ============================================================
+        function clearForm() {
+            entryPoint.value = '';
+            stopPoint.value = '';
+            riskInput.value = '';
+            leverageInput.value = '';
+            resultValue.textContent = '';
+            liqValue.textContent = '';
+            liqRow.style.display = 'none';
+            sdValue.textContent = '0.00%';
+            sdProgress.style.width = '0%';
+            stopDistanceRow.style.display = 'none';
+            resultWrap.classList.remove('show');
+            [entryError, stopError, riskError, levError].forEach(el => el.classList.remove('show'));
+            riskPresetsContainer.querySelectorAll('.preset-btn.active').forEach(b => b.classList.remove('active'));
+            levPresetsContainer.querySelectorAll('.preset-btn.active').forEach(b => b.classList.remove('active'));
+            riskAddForm.classList.remove('show');
+            levAddForm.classList.remove('show');
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+                toastTimeout = null;
+            }
+            toast.classList.remove('show');
+        }
+
+        // ============================================================
+        // 12. LANGUAGE TOGGLE (updated for new toggle)
+        // ============================================================
+        function applyTranslations() {
+            const t = translations[currentLang];
+            document.getElementById('pageTitle').textContent = t.title;
+            document.title = t.title;
+            document.querySelector('#labelEntry').textContent = t.labelEntry;
+            document.querySelector('#labelStop').textContent = t.labelStop;
+            document.querySelector('#labelRisk').textContent = t.labelRisk;
+            document.querySelector('#labelLeverage').textContent = t.labelLeverage;
+
+            entryPoint.placeholder = t.placeholderDefault;
+            stopPoint.placeholder = t.placeholderDefault;
+            riskInput.placeholder = t.placeholderCustom;
+            leverageInput.placeholder = t.placeholderCustom;
+            riskAddInput.placeholder = t.placeholderAdd;
+            levAddInput.placeholder = t.placeholderAdd;
+
+            document.querySelector('#btnCalculate').textContent = t.btnCalculate;
+            document.querySelector('#btnClear').textContent = t.btnClear;
+            document.querySelector('#btnAbout').textContent = t.btnAbout;
+            riskAddConfirm.querySelector('span').textContent = t.btnAdd;
+            levAddConfirm.querySelector('span').textContent = t.btnAdd;
+
+            document.getElementById('modalTitle').textContent = t.modalTitle;
+            document.getElementById('modalDev').innerHTML = t.modalDev;
+            document.getElementById('modalIdea').innerHTML = t.modalIdea;
+            document.getElementById('modalCloseBtn').textContent = t.modalClose;
+
+            // Error messages
+            entryError.querySelector('span').textContent = t.errorValid;
+            stopError.querySelector('span').textContent = t.errorValid;
+            riskError.querySelector('span').textContent = t.errorNonZero;
+            levError.querySelector('span').textContent = t.errorNonZero;
+
+            // Result area
+            if (resultWrap.classList.contains('show')) {
+                const val = resultValue.textContent;
+                if (val && val !== 'مقادیر نامعتبر' && val !== 'Invalid values') {
+                    resultLabel.textContent = t.resultLabel;
+                    const liqText = liqLabel.textContent;
+                    if (liqText.includes('لانگ') || liqText.includes('Long')) {
+                        liqLabel.textContent = currentLang === 'fa' ? t.liqLabelLong : t.liqLabelLong;
+                    } else if (liqText.includes('شورت') || liqText.includes('Short')) {
+                        liqLabel.textContent = currentLang === 'fa' ? t.liqLabelShort : t.liqLabelShort;
+                    }
+                    sdLabel.textContent = t.sdLabel;
+                } else if (val === 'مقادیر نامعتبر' || val === 'Invalid values') {
+                    resultLabel.textContent = t.resultLabel;
+                }
+            }
+            copyHint.textContent = t.copyHint;
+
+            // Language toggle active state
+            const opts = langToggle.querySelectorAll('.lang-opt');
+            opts.forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.lang === currentLang);
+            });
+
+            document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+        }
+
+        function toggleLanguage(lang) {
+            if (lang === currentLang) return;
+            currentLang = lang;
+            saveLanguage(currentLang);
+            applyTranslations();
+            // re-sync placeholders for add forms
+            riskAddInput.placeholder = translations[currentLang].placeholderAdd;
+            levAddInput.placeholder = translations[currentLang].placeholderAdd;
+            // re-sync error messages on visible errors
+            [entryError, stopError, riskError, levError].forEach(el => {
+                if (el.classList.contains('show')) {
+                    const isRiskOrLev = (el === riskError || el === levError);
+                    el.querySelector('span').textContent = isRiskOrLev ?
+                        translations[currentLang].errorNonZero :
+                        translations[currentLang].errorValid;
+                }
+            });
+        }
+
+        // ============================================================
+        // 13. MODAL (unchanged)
+        // ============================================================
+        function showModal() {
+            aboutModal.style.display = 'flex';
+        }
+
+        function hideModal() {
+            aboutModal.style.display = 'none';
+        }
+
+        document.getElementById('aboutBtn').addEventListener('click', showModal);
+        document.getElementById('modalCloseBtn').addEventListener('click', hideModal);
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) hideModal();
+        });
+
+        // ============================================================
+        // 14. INITIALIZATION
+        // ============================================================
+        function init() {
+            currentLang = loadLanguage();
+            if (currentLang !== 'fa' && currentLang !== 'en') currentLang = 'fa';
+
+            renderPresets('risk');
+            renderPresets('leverage');
+
+            setupAddForm(riskAddToggle, riskAddForm, riskAddInput, riskAddConfirm, 'risk');
+            setupAddForm(levAddToggle, levAddForm, levAddInput, levAddConfirm, 'leverage');
+
+            riskInput.addEventListener('input', () => syncActivePreset('risk'));
+            leverageInput.addEventListener('input', () => syncActivePreset('leverage'));
+
+            applyTranslations();
+
+            calculateBtn.addEventListener('click', calculateRiskManagement);
+            clearBtn.addEventListener('click', clearForm);
+
+            // Language toggle click on options
+            langToggle.querySelectorAll('.lang-opt').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleLanguage(opt.dataset.lang);
+                });
+            });
+
+            [entryPoint, stopPoint, riskInput, leverageInput].forEach(inp => {
+                inp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        calculateBtn.click();
+                    }
+                });
+            });
+
+            console.log('Risk Calculator initialized (UI redesigned).');
+        }
+
+        init();
+    </script>
+</body>
+</html>
